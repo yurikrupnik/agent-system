@@ -1,0 +1,105 @@
+[general]
+user = "yurikrupnik"
+email = "krupnik.yuri@gmail.com"
+editor = "zed"
+shell_theme = "starship"
+
+[env]
+EDITOR = "zed"
+VISUAL = "zed"
+PAGER = "less"
+LANG = "en_US.UTF-8"
+LC_ALL = "en_US.UTF-8"
+HOMEBREW_NO_ANALYTICS = "1"
+RUST_BACKTRACE = "1"
+CARGO_TERM_COLOR = "always"
+KUBECONFIG = "~/.kube/config"
+ANTHROPIC_API_KEY = "$ANTHROPIC_API_KEY"
+GCP_PROJECT_ID = "playground-447016"
+
+[paths]
+custom_paths = [
+    "/opt/homebrew/bin",
+    "/opt/homebrew/sbin",
+    "$HOME/.cargo/bin",
+    "$HOME/.local/bin",
+    "$HOME/go/bin",
+    "$HOME/.bun/bin",
+]
+
+[aliases.general]
+# Navigation
+ls = "eza --icons --group-directories-first"
+ll = "eza -la --icons --group-directories-first"
+tree = "eza --tree --icons"
+
+# Git
+g = "git"
+gs = "git status"
+ga = "git add"
+gc = "git commit"
+gp = "git push"
+gl = "git pull"
+gd = "git diff"
+gco = "git checkout"
+gb = "git branch"
+glog = "git log --oneline --graph --decorate"
+
+# Docker
+d = "docker"
+dc = "docker compose"
+dps = "docker ps"
+dim = "docker images"
+
+# Kubernetes
+k = "kubectl"
+kgp = "kubectl get pods"
+kgs = "kubectl get svc"
+kgd = "kubectl get deployments"
+kgn = "kubectl get nodes"
+kdp = "kubectl describe pod"
+kl = "kubectl logs"
+kx = "kubectl exec -it"
+
+# Custom tools
+vault = "cargo run --manifest-path ~/credential-vault/Cargo.toml --bin vault --"
+k8so = "cargo run --manifest-path ~/k8s-orchestrator/Cargo.toml --bin k8so --"
+supervisor = "cargo run --manifest-path ~/agent-system/Cargo.toml --bin supervisor --"
+
+[aliases.nu_specific]
+# Nushell-specific aliases
+open_json = "open | from json"
+to_json = "to json"
+list_files = "ls | sort-by modified -r"
+
+[aliases.zsh_specific]
+# Zsh-specific aliases
+reload = "source ~/.zshrc"
+
+[aliases.fish_specific]
+# Fish-specific aliases
+reload = "source ~/.config/fish/config.fish"
+
+[aliases.bash_specific]
+# Bash-specific aliases
+reload = "source ~/.bashrc"
+
+[functions]
+# Functions that will be generated for all shells
+mkcd = "mkdir -p $1 && cd $1"
+extract = "tar -xvf $1"
+ports = "lsof -i -P -n | grep LISTEN"
+
+[completions]
+enable_kubectl = true
+enable_docker = true
+enable_cargo = true
+enable_bun = true
+enable_gh = true
+
+[integrations]
+starship = true
+zoxide = true
+fzf = true
+bat = true
+ripgrep = true

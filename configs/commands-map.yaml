@@ -1,0 +1,233 @@
+version: "1.0"
+description: "Command mapping for Mac management system"
+
+repositories:
+  dotconfig:
+    path: /Users/yurikrupnik/dotconfig
+    description: "Dotfiles and Kubernetes development tooling"
+    commands:
+      cluster:
+        script: scripts/nu/local-dev/cluster.nu
+        description: "Kind cluster management"
+        examples:
+          - "nu cluster.nu create --name kind --verbose false"
+          - "nu cluster.nu delete --name kind"
+
+      dev:
+        script: scripts/nu/index.nu
+        description: "Development workflow orchestration"
+        examples:
+          - "nu index.nu dev up --cloud local --name kind"
+          - "nu index.nu dev down --cloud local --name kind"
+
+      compose:
+        binary: src/main.rs
+        command: "cargo run --bin dotconfig -- compose"
+        description: "Docker compose operations"
+        examples:
+          - "dotconfig compose up"
+          - "dotconfig compose down"
+
+      operator:
+        binary: src/operator.rs
+        command: "cargo run --bin operator"
+        description: "Kubernetes node metrics operator"
+        examples:
+          - "operator"
+
+      mcp-setup:
+        script: scripts/nu/setup-local-machine/mcp.nu
+        description: "MCP server configuration generator"
+        examples:
+          - "nu mcp.nu"
+
+      kcl-cluster:
+        kcl: scripts/kcl/stam/main.k
+        description: "KCL cluster configuration generation"
+        examples:
+          - "kcl run main.k -D workers=2 -D ingress=true -D name=kind"
+
+  gitops-v2:
+    path: /Users/yurikrupnik/projects/gitops-v2
+    description: "Production GitOps repository"
+    commands:
+      validate:
+        script: security/scripts/validate-setup.nu
+        description: "Comprehensive validation script"
+        examples:
+          - "nu validate-setup.nu"
+          - "nu validate-setup.nu --verbose"
+
+      check-prereqs:
+        script: security/scripts/check-prerequisites.nu
+        description: "Check system prerequisites"
+        examples:
+          - "nu check-prerequisites.nu"
+
+  playground:
+    path: /Users/yurikrupnik/private/playground
+    description: "Development sandbox and testing"
+    commands:
+      tilt:
+        command: "tilt up"
+        description: "Start local development environment"
+        examples:
+          - "tilt up"
+          - "tilt down"
+
+      reset-db:
+        just: "just reset-db"
+        description: "Reset databases (down, prune, up, migrate, seed)"
+        examples:
+          - "just reset-db"
+
+      test-all:
+        just: "just test-all"
+        description: "Run all tests with nextest"
+        examples:
+          - "just test-all"
+
+      buf:
+        just: "just buf"
+        description: "Protobuf lint, build, generate"
+        examples:
+          - "just buf"
+
+  agent-system:
+    path: /Users/yurikrupnik/agent-system
+    description: "Multi-agent orchestration system"
+    commands:
+      supervisor:
+        script: scripts/nu/index.nu
+        description: "Supervisor agent management"
+        examples:
+          - "nu index.nu supervisor start"
+          - "nu index.nu supervisor health"
+
+      agent:
+        script: scripts/nu/index.nu
+        description: "Agent management"
+        examples:
+          - "nu index.nu agent list"
+          - "nu index.nu agent create myagent --type dev"
+          - "nu index.nu agent delete <id>"
+
+      mac-setup:
+        script: scripts/nu/index.nu
+        description: "Complete Mac setup automation"
+        examples:
+          - "nu index.nu mac setup"
+
+  credential-vault:
+    path: /Users/yurikrupnik/credential-vault
+    description: "Secure credential lifecycle management"
+    commands:
+      vault-init:
+        binary: src/main.rs
+        command: "cargo run --bin vault -- init"
+        description: "Initialize vault"
+        examples:
+          - "vault init --provider gcp"
+          - "vault init --provider aws"
+
+      vault-store:
+        binary: src/main.rs
+        command: "cargo run --bin vault -- store"
+        description: "Store a secret"
+        examples:
+          - "vault store my-key --type api"
+          - "vault store ssh-key --type ssh --value '...'"
+
+      vault-sync:
+        binary: src/main.rs
+        command: "cargo run --bin vault -- sync"
+        description: "Sync secrets to external systems"
+        examples:
+          - "vault sync --target k8s --namespace production"
+          - "vault sync --target file"
+
+      vault-rotate:
+        binary: src/main.rs
+        command: "cargo run --bin vault -- rotate"
+        description: "Rotate a secret"
+        examples:
+          - "vault rotate my-key --policy strict"
+
+  k8s-orchestrator:
+    path: /Users/yurikrupnik/k8s-orchestrator
+    description: "Unified Kubernetes cluster management"
+    commands:
+      create-cluster:
+        binary: src/main.rs
+        command: "cargo run --bin k8so -- create"
+        description: "Create a new cluster"
+        examples:
+          - "k8so create --type local --name dev --workers 2"
+          - "k8so create --type gke --name prod --workers 3"
+
+      deploy:
+        binary: src/main.rs
+        command: "cargo run --bin k8so -- deploy"
+        description: "Deploy from GitOps repo"
+        examples:
+          - "k8so deploy --cluster dev"
+
+      metrics:
+        binary: src/main.rs
+        command: "cargo run --bin k8so -- metrics"
+        description: "Show cluster metrics"
+        examples:
+          - "k8so metrics"
+          - "k8so metrics --cluster dev"
+
+      sync:
+        binary: src/main.rs
+        command: "cargo run --bin k8so -- sync"
+        description: "Sync configurations between repos"
+        examples:
+          - "k8so sync --source playground --target lili5"
+
+integration_workflows:
+  local_dev_setup:
+    description: "Complete local development setup"
+    steps:
+      - command: "dotconfig mcp-setup"
+        description: "Configure MCP servers"
+      - command: "agent-system mac-setup"
+        description: "Run Mac automation"
+      - command: "k8so create --type local --name dev --workers 2"
+        description: "Create local cluster"
+      - command: "playground tilt up"
+        description: "Start Tilt development environment"
+
+  cluster_bootstrap:
+    description: "Bootstrap a new cluster with GitOps"
+    steps:
+      - command: "k8so create --type local --name <name>"
+        description: "Create cluster"
+      - command: "credential-vault sync --target k8s --namespace flux-system"
+        description: "Sync secrets to cluster"
+      - command: "k8so deploy --cluster <name>"
+        description: "Deploy from gitops-v2"
+      - command: "gitops-v2 validate"
+        description: "Validate deployment"
+
+  credential_rotation:
+    description: "Rotate all credentials"
+    steps:
+      - command: "credential-vault audit --days 30"
+        description: "Check which secrets need rotation"
+      - command: "credential-vault rotate <key> --policy strict"
+        description: "Rotate specific secret"
+      - command: "credential-vault sync --target k8s"
+        description: "Sync to Kubernetes clusters"
+
+aliases:
+  cluster-up: "dotconfig dev up --cloud local --name kind"
+  cluster-down: "dotconfig dev down --cloud local --name kind"
+  dev-env: "playground tilt up"
+  validate: "gitops-v2 validate"
+  metrics: "k8so metrics"
+  vault: "credential-vault"
+  k8s: "k8so"
+  agent: "agent-system agent"
