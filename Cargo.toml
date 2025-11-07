@@ -1,0 +1,37 @@
+[package]
+name = "agent-system"
+version = "0.1.0"
+edition = "2021"
+authors = ["Yuri Krupnik <krupnik.yuri@gmail.com>"]
+description = "Supervisor agent managing Claude Code agents for Mac automation"
+license = "MIT"
+
+[[bin]]
+name = "supervisor"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { version = "1.42", features = ["full"] }
+axum = { version = "0.8", features = ["json", "tokio"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["trace", "cors"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+anyhow = "1.0"
+thiserror = "2.0"
+clap = { version = "4.5", features = ["derive", "env"] }
+uuid = { version = "1.11", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
+
+[dev-dependencies]
+tempfile = "3.14"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+panic = "abort"
